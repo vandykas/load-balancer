@@ -62,7 +62,7 @@ proxy.on("request", (req, res) => {
         });
 
         req.on("end", () => {
-            const fullURL = new URL("https://localhost:8080", req.headers.host)
+            const fullURL = new URL(req.url,"https://localhost:8080" );
             const params = new URLSearchParams(req.searchParams);
             const username = params.get("username");
             const password = params.get("password");
