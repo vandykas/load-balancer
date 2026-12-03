@@ -14,10 +14,27 @@ function cookieParser(header) {
     return cookies;
 }
 
+function formParser(header) {
+    const fields = {};
+    if (header) {
+        for (const field of header.split("&")) {
+            const split = cookie.split("=");
+            fields[split[0].trim()] = split[1].trim();
+        }
+    }
+    return fields;
+}
+
 const proxy = new http.Server();
 
 const hosts = ["127.0.0.1", "127.0.0.2"];
+const statistics = {};
+for (const host of hosts) {
+    statistics[host] = 0;
+}
+
 let currentHost = 0;
+
 proxy.on("request", (req, res) => {
     const method = req.method;
     const path = req.url;
@@ -26,8 +43,7 @@ proxy.on("request", (req, res) => {
     currentHost = (currentHost + 1) % 2;
 
     if (method === "GET" && path !== "/admin") {
-        // const content = fs.createReadStream("templates/index.html");
-        // content.pipe(res);
+        statistics[host]++;
         const server = http.request({
             host: host,
             port: 8000,
@@ -37,7 +53,6 @@ proxy.on("request", (req, res) => {
         })
 
         req.pipe(server);
-
         server.on("response", (serverResponse) => {
             res.writeHead(serverResponse.statusCode, serverResponse.headers);
             serverResponse.pipe(res);
@@ -70,17 +85,13 @@ proxy.on("request", (req, res) => {
         });
 
         req.on("end", () => {
-            // const params = new URLSearchParams(body);
-            // const username = params.get("username");
-            // const password = params.get("password");
-
-            const params = body.split("&");
-            const username = params[0].split("=")[1];
-            const password = params[1].split("=")[1];
+            const params = formParser(body);
+            const username = params["username"];
+            const password = params["password"];
 
             const sessionId = crypto.randomBytes(32).toString("hex");
             res.writeHead(301, {
-                "Set-Cookie": `session_id=${sessionId}; Path=/admin;`,
+                "Set-Cookie": `session_id=${sessionId}; Path=/admin; Secure; HttpOnly; SameSite=Lax; MaxAge=3600`,
                 "Location": "/admin",
             });
             res.end();
