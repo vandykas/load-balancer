@@ -1,5 +1,18 @@
 import http from "node:http";
 import fs from "node:fs";
+import zlib from "node:zlib";
+import crypto from "node:crypto";
+
+function cookieParser(header) {
+    const cookies = {};
+    if (header) {
+        for (const cookie of header.split(";")) {
+            const split = cookie.split("=");
+            cookies[split[0].trim()] = split[1].trim();
+        }
+    }
+    return cookies;
+}
 
 const proxy = new http.Server();
 
@@ -31,8 +44,22 @@ proxy.on("request", (req, res) => {
         });
     }
     else if (method === "GET" && path === "/admin") {
-        const content = fs.createReadStream("templates/index.html");
-        content.pipe(res);
+        const cookies = cookieParser(req.headers.cookie);
+        const sessionId = cookies["session_id"];
+
+        let content;
+        if (sessionId === undefined) {
+            content = fs.createReadStream("templates/login.html");
+        }
+        else {
+            content = fs.createReadStream("templates/statistic.html");
+        }
+
+        res.writeHead(200, {
+            "Content-Type": "text/html",
+            "Content-Encoding": "gzip",
+        })
+        content.pipe(zlib.createGzip()).pipe(res);
     }
 
     else if (method === "POST" && path === "/admin") {
@@ -50,11 +77,15 @@ proxy.on("request", (req, res) => {
             const params = body.split("&");
             const username = params[0].split("=")[1];
             const password = params[1].split("=")[1];
-            console.log(username);
-            console.log(password);
+
+            const sessionId = crypto.randomBytes(32).toString("hex");
+            res.writeHead(301, {
+                "Set-Cookie": `session_id=${sessionId}; Path=/admin;`,
+                "Location": "/admin",
+            });
+            res.end();
         })
     }
-
 })
 
 proxy.listen(8080)
