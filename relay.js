@@ -1,6 +1,7 @@
 import http from "node:http";
 import fs from "node:fs";
 import zlib from "node:zlib";
+import path from "node:path";
 import crypto from "node:crypto";
 
 function cookieParser(header) {
@@ -18,7 +19,7 @@ function formParser(header) {
     const fields = {};
     if (header) {
         for (const field of header.split("&")) {
-            const split = cookie.split("=");
+            const split = field.split("=");
             fields[split[0].trim()] = split[1].trim();
         }
     }
@@ -37,28 +38,9 @@ let currentHost = 0;
 
 proxy.on("request", (req, res) => {
     const method = req.method;
-    const path = req.url;
+    const url = req.url;
 
-    const host = hosts[currentHost];
-    currentHost = (currentHost + 1) % 2;
-
-    if (method === "GET" && path !== "/admin") {
-        statistics[host]++;
-        const server = http.request({
-            host: host,
-            port: 8000,
-            method: method,
-            path: path,
-            headers: req.headers
-        })
-
-        req.pipe(server);
-        server.on("response", (serverResponse) => {
-            res.writeHead(serverResponse.statusCode, serverResponse.headers);
-            serverResponse.pipe(res);
-        });
-    }
-    else if (method === "GET" && path === "/admin") {
+    if (method === "GET" && url === "/admin") {
         const cookies = cookieParser(req.headers.cookie);
         const sessionId = cookies["session_id"];
 
@@ -76,7 +58,7 @@ proxy.on("request", (req, res) => {
         })
         content.pipe(zlib.createGzip()).pipe(res);
     }
-    else if (method === "POST" && path === "/admin") {
+    else if (method === "POST" && url === "/admin") {
         let body = "";
 
         req.on("data", (chunk) => {
@@ -95,6 +77,44 @@ proxy.on("request", (req, res) => {
             });
             res.end();
         })
+    }
+    else if (method === "GET" && url === "/statistics") {
+        const statisticsArr = [statistics[hosts[0]], statistics[hosts[1]]];
+        const body = JSON.stringify(statisticsArr);
+        res.writeHead(200, {
+            "Content-Type": "text/plain",
+            // "Content-Length": Buffer.byteLength(body),
+        })
+        res.write(body);
+        res.end();
+    }
+    else if (method === "GET" && url.endsWith(".js")) {
+        res.writeHead(200, {
+            "Content-Type": "text/js",
+            "Content-Encoding": "gzip",
+        });
+
+        const file = fs.createReadStream(path.join(import.meta.dirname, url));
+        file.pipe(zlib.createGzip()).pipe(res);
+    }
+    else if (method === "GET" && url !== "/admin") {
+        const host = hosts[currentHost];
+        currentHost = (currentHost + 1) % 2;
+
+        statistics[host]++;
+        const server = http.request({
+            host: host,
+            port: 8000,
+            method: method,
+            path: url,
+            headers: req.headers
+        })
+
+        req.pipe(server);
+        server.on("response", (serverResponse) => {
+            res.writeHead(serverResponse.statusCode, serverResponse.headers);
+            serverResponse.pipe(res);
+        });
     }
 })
 
