@@ -76,7 +76,6 @@ proxy.on("request", (req, res) => {
         })
         content.pipe(zlib.createGzip()).pipe(res);
     }
-
     else if (method === "POST" && path === "/admin") {
         let body = "";
 
