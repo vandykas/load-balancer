@@ -1,5 +1,5 @@
 (async () => {
-    await insertStatistics(requestStatistics());
+    await insertStatistics(await requestStatistics());
 })()
 
 async function requestStatistics() {
@@ -20,8 +20,7 @@ async function requestStatistics() {
 
 async function insertStatistics(data) {
     const servers = document.querySelectorAll("p");
-    const statistics = await requestStatistics();
     for (let i = 0; i < servers.length; i++) {
-        servers[i].textContent = statistics[i];
+        servers[i].textContent = data[i];
     }
 }

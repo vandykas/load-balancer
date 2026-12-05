@@ -90,7 +90,7 @@ proxy.on("request", (req, res) => {
     }
     else if (method === "GET" && url.endsWith(".js")) {
         res.writeHead(200, {
-            "Content-Type": "text/js",
+            "Content-Type": "text/javascript",
             "Content-Encoding": "gzip",
         });
 
