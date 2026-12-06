@@ -12,52 +12,48 @@ server.on("request", (req, res) => {
     console.log(method);
     console.log(req.url);
 
-    if (method === 'GET' && url === '/') {
-        if (url.endsWith('jpg')) {
-            res.writeHead(200, {
-                "Content-Type": "image/jpg",
-            });
-            url = "\\assets\\images\\" + url;
+    if (url.endsWith('jpg')) {
+        res.writeHead(200, {
+            "Content-Type": "image/jpg",
+        });
+        // url = "\\assets\\images\\" + url;
 
-            const content = fs.createReadStream(path.join(import.meta.dirname, url));
-            content.pipe(res);
-        }
-        else {
-            res.writeHead(200, {
-                "Content-Type": "text/html",
-                "Content-Encoding": "gzip",
-            });
-            url = "\\templates\\" + url + "home.html";
-
-            const content = fs.createReadStream(path.join(import.meta.dirname, url));
-            content.pipe(zlib.createGzip()).pipe(res);
-        }
+        const content = fs.createReadStream(path.join(import.meta.dirname, url));
+        content.pipe(res);
     }
-    else if (method === 'GET' && url === '/about'){
-        if (url.endsWith('jpg')) {
-            res.writeHead(200, {
-                "Content-Type": "image/jpg",
-            });
-            url = "\\assets\\images\\" + url;
+    else if (url.endsWith('css')) {
+        res.writeHead(200, {
+            "Content-Type": "text/css",
+        });
+        // url = "\\assets\\css\\" + url;
 
-            const content = fs.createReadStream(path.join(import.meta.dirname, url));
-            content.pipe(res);
-        }
-        else {
-            res.writeHead(200, {
-                "Content-Type": "text/html",
-                "Content-Encoding": "gzip",
-            });
-            url = "\\templates\\" + url + "about.html";
-
-            const content = fs.createReadStream(path.join(import.meta.dirname, url));
-            content.pipe(zlib.createGzip()).pipe(res);
-        }
+        const content = fs.createReadStream(path.join(import.meta.dirname, url));
+        content.pipe(res);
     }
 
+    else if (url.endsWith('ico')) {
+        res.writeHead(200, {
+            "Content-Type": "image/x-icon",
+        });
+        url = "/assets/icon" + url;
+        console.log(url);
+
+        const content = fs.createReadStream(path.join(import.meta.dirname, url));
+        content.pipe(res);
+    }
+    else {
+        res.writeHead(200, {
+            "Content-Type": "text/html",
+            "Content-Encoding": "gzip",
+        });
+        url = "\\templates\\" + url + ".html";
+
+        const content = fs.createReadStream(path.join(import.meta.dirname, url));
+        content.pipe(zlib.createGzip()).pipe(res);
+    }
 });
 
 server.listen({
     host: "127.0.0.1",
-    port: 8000
+    port: 8000,
 });
