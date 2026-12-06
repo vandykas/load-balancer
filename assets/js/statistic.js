@@ -21,6 +21,6 @@ async function requestStatistics() {
 async function insertStatistics(data) {
     const servers = document.querySelectorAll("p");
     for (let i = 0; i < servers.length; i++) {
-        servers[i].textContent = data[i];
+        servers[i].textContent = data[i] + " request";
     }
 }
