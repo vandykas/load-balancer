@@ -71,6 +71,14 @@ proxy.on("request", (req, res) => {
             });
             content.pipe(zlib.createGzip()).pipe(res);
         }
+        else if (url.startsWith('admin')) {
+            res.writeHead(200, {
+                "Content-Type": "text/css",
+            });
+
+            const content = fs.createReadStream(path.join(import.meta.dirname, url));
+            content.pipe(res);
+        }
         else if (url === '/statistics') {
             const statisticsArr = [statistics[hosts[0]], statistics[hosts[1]]];
             const body = JSON.stringify(statisticsArr);
