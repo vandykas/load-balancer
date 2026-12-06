@@ -16,6 +16,7 @@ server.on("request", (req, res) => {
         res.writeHead(200, {
             "Content-Type": "image/jpg",
         });
+        url = "\\assets\\images\\" + url;
 
         const content = fs.createReadStream(path.join(import.meta.dirname, url));
         content.pipe(res);
@@ -25,7 +26,7 @@ server.on("request", (req, res) => {
             "Content-Type": "text/html",
             "Content-Encoding": "gzip",
         });
-        url = "\\templates\\" + url +  ".html";
+        url = "\\templates\\" + url + "home.html";
 
         const content = fs.createReadStream(path.join(import.meta.dirname, url));
         content.pipe(zlib.createGzip()).pipe(res);
