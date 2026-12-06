@@ -16,7 +16,28 @@ server.on("request", (req, res) => {
         res.writeHead(200, {
             "Content-Type": "image/jpg",
         });
-        url = "\\assets\\images\\" + url;
+        // url = "\\assets\\images\\" + url;
+
+        const content = fs.createReadStream(path.join(import.meta.dirname, url));
+        content.pipe(res);
+    }
+    else if (url.endsWith('css')) {
+        res.writeHead(200, {
+            "Content-Type": "text/css",
+        });
+        // url = "\\assets\\css\\" + url;
+
+        const content = fs.createReadStream(path.join(import.meta.dirname, url));
+        content.pipe(res);
+    }
+
+    else if (url.endsWith('ico')) {
+        res.writeHead(200, {
+            "Content-Type": "image/x-icon",
+        });
+        url = "/assets/icon" + url;
+
+        console.log(url);
 
         const content = fs.createReadStream(path.join(import.meta.dirname, url));
         content.pipe(res);
@@ -26,7 +47,8 @@ server.on("request", (req, res) => {
             "Content-Type": "text/html",
             "Content-Encoding": "gzip",
         });
-        url = "\\templates\\" + url + "home.html";
+        
+        url = "\\templates\\" + url + ".html";
 
         const content = fs.createReadStream(path.join(import.meta.dirname, url));
         content.pipe(zlib.createGzip()).pipe(res);
@@ -35,5 +57,5 @@ server.on("request", (req, res) => {
 
 server.listen({
     host: "127.0.0.2",
-    port: 8000
+    port: 8000,
 });

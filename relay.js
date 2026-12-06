@@ -2,7 +2,7 @@ import http from "node:http";
 import fs from "node:fs";
 import zlib from "node:zlib";
 import path from "node:path";
-import crypto from "node:crypto";
+import crypto, { createHash } from "node:crypto";
 
 function cookieParser(header) {
     const cookies = {};
@@ -36,28 +36,109 @@ for (const host of hosts) {
 
 let currentHost = 0;
 
+const sessions = {};
+
+const users = {
+    'admin': createHash('sha256').update('admin').digest('hex'),
+    'vandika': createHash('sha256').update('vandika').digest('hex'),
+    'kin': createHash('sha256').update('kin').digest('hex'),
+}
+
 proxy.on("request", (req, res) => {
     const method = req.method;
     const url = req.url;
+    console.log('vandika');
 
-    if (method === "GET" && url === "/admin") {
-        const cookies = cookieParser(req.headers.cookie);
-        const sessionId = cookies["session_id"];
+    console.log(method);
+    console.log(url);
 
-        let content;
-        if (sessionId === undefined) {
-            content = fs.createReadStream("templates/login.html");
+    if (method === 'GET') {
+        if (url === '/admin') {
+            const cookies = cookieParser(req.headers.cookie);
+            const sessionId = cookies["session_id"];
+
+            let content;
+            if (sessionId === undefined) {
+                content = fs.createReadStream("templates/login.html");
+            }
+            else {
+                content = fs.createReadStream("templates/statistic.html");
+            }
+
+            res.writeHead(200, {
+                "Content-Type": "text/html",
+                "Content-Encoding": "gzip",
+            });
+            content.pipe(zlib.createGzip()).pipe(res);
+        }
+        else if (url === '/statistics') {
+            const statisticsArr = [statistics[hosts[0]], statistics[hosts[1]]];
+            const body = JSON.stringify(statisticsArr);
+            res.writeHead(200, {
+                "Content-Type": "text/plain",
+                // "Content-Length": Buffer.byteLength(body),
+            });
+            res.write(body);
+            res.end();
+        }
+        else if (url.endsWith(".js")) {
+            res.writeHead(200, {
+                "Content-Type": "text/javascript",
+                "Content-Encoding": "gzip",
+            });
+
+            const file = fs.createReadStream(path.join(import.meta.dirname, url));
+            file.pipe(zlib.createGzip()).pipe(res);
+        }
+        else if (url.endsWith('ico')) {
+            res.writeHead(200, {
+                "Content-Type": "image/x-icon",
+            });
+
+            const content = fs.createReadStream(path.join(import.meta.dirname, "/assets/icon" + url));
+            content.pipe(res);
+        }
+        else if (url === '/' || url === '/home' || url.endsWith('css') || url.endsWith('jpg') || url === '/about') {
+            if (url === '/') {
+                res.writeHead(301, {
+                    "Location": "/home",
+                });
+                res.end();
+            }
+            else {
+                const host = hosts[currentHost];
+                currentHost = (currentHost + 1) % 2;
+
+                statistics[host]++;
+                const server = http.request({
+                    host: host,
+                    port: 8000,
+                    method: method,
+                    path: url,
+                    headers: req.headers,
+                });
+
+                req.pipe(server);
+                server.on("response", (serverResponse) => {
+                    res.writeHead(serverResponse.statusCode, serverResponse.headers);
+                    serverResponse.pipe(res);
+                });
+            }
+        }
+        else if (url === '/notfound') {
+            res.write("404 Not Found");
+            res.end();
         }
         else {
-            content = fs.createReadStream("templates/statistic.html");
-        }
+            // console.log(url);
 
-        res.writeHead(200, {
-            "Content-Type": "text/html",
-            "Content-Encoding": "gzip",
-        })
-        content.pipe(zlib.createGzip()).pipe(res);
+            res.writeHead(301, {
+                "Location": "/notfound",
+            });
+            res.end();
+        }
     }
+
     else if (method === "POST" && url === "/admin") {
         let body = "";
 
@@ -71,51 +152,24 @@ proxy.on("request", (req, res) => {
             const password = params["password"];
 
             const sessionId = crypto.randomBytes(32).toString("hex");
-            res.writeHead(301, {
-                "Set-Cookie": `session_id=${sessionId}; Path=/admin; Secure; HttpOnly; SameSite=Lax; MaxAge=3600`,
-                "Location": "/admin",
-            });
+            sessions[sessionId] = username;
+
+            if (createHash('sha256').update(password).digest('hex') === users[username]) {
+                res.writeHead(301, {
+                    "Set-Cookie": `session_id=${sessionId}; Path=/admin; Secure; HttpOnly; SameSite=Lax; MaxAge=3600`,
+                    "Location": "/admin",
+                });
+                // res.end();
+            }
+            else {
+                res.writeHead(301, {
+                    "Location": "/admin",
+                });
+            }
+
             res.end();
-        })
-    }
-    else if (method === "GET" && url === "/statistics") {
-        const statisticsArr = [statistics[hosts[0]], statistics[hosts[1]]];
-        const body = JSON.stringify(statisticsArr);
-        res.writeHead(200, {
-            "Content-Type": "text/plain",
-            // "Content-Length": Buffer.byteLength(body),
-        })
-        res.write(body);
-        res.end();
-    }
-    else if (method === "GET" && url.endsWith(".js")) {
-        res.writeHead(200, {
-            "Content-Type": "text/javascript",
-            "Content-Encoding": "gzip",
-        });
-
-        const file = fs.createReadStream(path.join(import.meta.dirname, url));
-        file.pipe(zlib.createGzip()).pipe(res);
-    }
-    else if (method === "GET" && url !== "/admin") {
-        const host = hosts[currentHost];
-        currentHost = (currentHost + 1) % 2;
-
-        statistics[host]++;
-        const server = http.request({
-            host: host,
-            port: 8000,
-            method: method,
-            path: url,
-            headers: req.headers
-        })
-
-        req.pipe(server);
-        server.on("response", (serverResponse) => {
-            res.writeHead(serverResponse.statusCode, serverResponse.headers);
-            serverResponse.pipe(res);
         });
     }
-})
+});
 
-proxy.listen(8080)
+proxy.listen(8080);
