@@ -47,7 +47,6 @@ const users = {
 proxy.on("request", (req, res) => {
     const method = req.method;
     const url = req.url;
-    console.log('vandika');
 
     console.log(method);
     console.log(url);
@@ -71,12 +70,12 @@ proxy.on("request", (req, res) => {
             });
             content.pipe(zlib.createGzip()).pipe(res);
         }
-        else if (url.startsWith('admin')) {
+        else if (url.startsWith('/admin')) {
             res.writeHead(200, {
                 "Content-Type": "text/css",
             });
 
-            const content = fs.createReadStream(path.join(import.meta.dirname, url));
+            const content = fs.createReadStream(path.join(import.meta.dirname, url.substring(7)));
             content.pipe(res);
         }
         else if (url === '/statistics') {
