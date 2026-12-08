@@ -5,11 +5,19 @@ body {
     margin: 0;
     padding: 0 10vw 0 10vw;
     display: flex;
+    flex-direction: column;
     justify-content: center;
     align-items: center;
     height: 100vh;
     text-align: center;
     gap: 50px;
+}
+
+main {
+    display: flex;
+    justify-content: center;
+    gap: 50px;
+    width: 100%;
 }
 
 div {
@@ -23,4 +31,15 @@ div {
 h1 {
     font-size: 2.5rem;
     color: #ffffff;
+}
+
+button{
+    background-color: #db3434;
+    color: white;
+    border-width: 0;
+    height: 4vh;
+    width: 10vw;
+    margin-top: 3vh;
+    border-radius: 2vw;
+    font-size: 2.5vh;
 }
