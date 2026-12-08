@@ -3,7 +3,7 @@
 })()
 
 async function requestStatistics() {
-    const url = "http://localhost:8080/statistics";
+    const url = "http://localhost:8080/admin/statistics";
     try {
         const response = await fetch(url);
         if (!response.ok) {

@@ -40,7 +40,7 @@ const sessions = {};
 
 const users = {
     'admin': createHash('sha256').update('admin').digest('hex'),
-    'vandika': createHash('sha256').update('vandika').digest('hex'),
+    'vandyka': createHash('sha256').update('vandyka').digest('hex'),
     'kin': createHash('sha256').update('kin').digest('hex'),
 }
 
@@ -52,42 +52,53 @@ proxy.on("request", (req, res) => {
     console.log(url);
 
     if (method === 'GET') {
-        if (url === '/admin') {
-            const cookies = cookieParser(req.headers.cookie);
-            const sessionId = cookies["session_id"];
+        if (url.startsWith("/admin")) {
+            if (url.endsWith('css')) {
+                res.writeHead(200, {
+                    "Content-Type": "text/css",
+                    "Content-Encoding": "gzip",
+                });
 
-            let content;
-            if (sessionId === undefined) {
-                content = fs.createReadStream("templates/login.html");
+                const content = fs.createReadStream(path.join(import.meta.dirname, url.substring(7)));
+                content.pipe(zlib.createGzip()).pipe(res);
+            }
+            else if (url.endsWith('js')) {
+                res.writeHead(200, {
+                    "Content-Type": "text/javascript",
+                    "Content-Encoding": "gzip",
+                });
+
+                const content = fs.createReadStream(path.join(import.meta.dirname, url.substring(7)));
+                content.pipe(zlib.createGzip()).pipe(res);
+            }
+            else if (url === '/admin/statistics') {
+                const statisticsArr = [statistics[hosts[0]], statistics[hosts[1]]];
+                const body = JSON.stringify(statisticsArr);
+                res.writeHead(200, {
+                    "Content-Type": "text/plain",
+                    "Content-Length": Buffer.byteLength(body),
+                });
+                res.write(body);
+                res.end();
             }
             else {
-                content = fs.createReadStream("templates/statistic.html");
+                const cookies = cookieParser(req.headers.cookie);
+                const sessionId = cookies["session_id"];
+
+                let content;
+                if (!sessionId) {
+                    content = fs.createReadStream("templates/admin/login.html");
+                }
+                else {
+                    content = fs.createReadStream(path.join(import.meta.dirname, "/templates" + url + ".html"));
+                }
+
+                res.writeHead(200, {
+                    "Content-Type": "text/html",
+                    "Content-Encoding": "gzip",
+                });
+                content.pipe(zlib.createGzip()).pipe(res);
             }
-
-            res.writeHead(200, {
-                "Content-Type": "text/html",
-                "Content-Encoding": "gzip",
-            });
-            content.pipe(zlib.createGzip()).pipe(res);
-        }
-        else if (url.startsWith('/admin')) {
-            res.writeHead(200, {
-                "Content-Type": "text/css",
-                "Content-Encoding": "gzip",
-            });
-
-            const content = fs.createReadStream(path.join(import.meta.dirname, url.substring(7)));
-            content.pipe(zlib.createGzip()).pipe(res);
-        }
-        else if (url === '/statistics') {
-            const statisticsArr = [statistics[hosts[0]], statistics[hosts[1]]];
-            const body = JSON.stringify(statisticsArr);
-            res.writeHead(200, {
-                "Content-Type": "text/plain",
-                "Content-Length": Buffer.byteLength(body),
-            });
-            res.write(body);
-            res.end();
         }
         else if (url.endsWith(".js")) {
             res.writeHead(200, {
@@ -145,7 +156,7 @@ proxy.on("request", (req, res) => {
         }
     }
     else if (method === "POST") {
-        if (url === "/statistic") {
+        if (url === "/admin/statistic") {
             let body = "";
 
             req.on("data", (chunk) => {
@@ -163,13 +174,12 @@ proxy.on("request", (req, res) => {
                 if (createHash('sha256').update(password).digest('hex') === users[username]) {
                     res.writeHead(301, {
                         "Set-Cookie": `session_id=${sessionId}; Path=/admin; Secure; HttpOnly; SameSite=Lax; MaxAge=3600`,
-                        "Location": "/admin",
+                        "Location": "/admin/statistic",
                     });
-                    // res.end();
                 }
                 else {
                     res.writeHead(301, {
-                        "Location": "/admin",
+                        "Location": "/admin/login",
                     });
                 }
 
@@ -177,7 +187,7 @@ proxy.on("request", (req, res) => {
             });
 
         }
-        else if(url === "/admin"){
+        else if(url === "/admin/login") {
             res.writeHead(301,{
                 "Set-Cookie":`session_id=; Path=/admin; Max-Age=0; Secure; HttpOnly; SameSite=Lax`,
                 "Location":"/admin",
