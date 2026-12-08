@@ -53,7 +53,7 @@ proxy.on("request", (req, res) => {
 
     if (method === 'GET') {
         if (url.startsWith("/admin")) {
-            if (url.endsWith('css')) {
+            if (url.endsWith('.css')) {
                 res.writeHead(200, {
                     "Content-Type": "text/css",
                     "Content-Encoding": "gzip",
@@ -62,7 +62,7 @@ proxy.on("request", (req, res) => {
                 const content = fs.createReadStream(path.join(import.meta.dirname, url.substring(7)));
                 content.pipe(zlib.createGzip()).pipe(res);
             }
-            else if (url.endsWith('js')) {
+            else if (url.endsWith('.js')) {
                 res.writeHead(200, {
                     "Content-Type": "text/javascript",
                     "Content-Encoding": "gzip",
@@ -71,7 +71,7 @@ proxy.on("request", (req, res) => {
                 const content = fs.createReadStream(path.join(import.meta.dirname, url.substring(7)));
                 content.pipe(zlib.createGzip()).pipe(res);
             }
-            else if (url.endsWith('ico')) {
+            else if (url.endsWith('.ico')) {
                 res.writeHead(200, {
                     "Content-Type": "image/x-icon",
                 });
