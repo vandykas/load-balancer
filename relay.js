@@ -71,51 +71,50 @@ proxy.on("request", (req, res) => {
                 const content = fs.createReadStream(path.join(import.meta.dirname, url.substring(7)));
                 content.pipe(zlib.createGzip()).pipe(res);
             }
+            else if (url.endsWith('ico')) {
+                res.writeHead(200, {
+                    "Content-Type": "image/x-icon",
+                });
+
+                const content = fs.createReadStream(path.join(import.meta.dirname, "/assets/icon" + url));
+                content.pipe(res);
+            }
             else if (url === '/admin/statistics') {
                 const statisticsArr = [statistics[hosts[0]], statistics[hosts[1]]];
                 const body = JSON.stringify(statisticsArr);
                 res.writeHead(200, {
-                    "Content-Type": "text/plain",
+                    "Content-Type": "application/json",
                     "Content-Length": Buffer.byteLength(body),
                 });
-                res.write(body);
-                res.end();
+                res.end(body);
             }
-            else {
-                const cookies = cookieParser(req.headers.cookie);
-                const sessionId = cookies["session_id"];
-
-                let content;
-                if (!sessionId) {
-                    content = fs.createReadStream("templates/admin/login.html");
-                }
-                else {
-                    content = fs.createReadStream(path.join(import.meta.dirname, "/templates" + url + ".html"));
-                }
-
+            else if (url === '/admin/login') {
+                const content = fs.createReadStream(path.join(import.meta.dirname, "/templates" + url + ".html"));
                 res.writeHead(200, {
                     "Content-Type": "text/html",
                     "Content-Encoding": "gzip",
                 });
                 content.pipe(zlib.createGzip()).pipe(res);
             }
-        }
-        else if (url.endsWith(".js")) {
-            res.writeHead(200, {
-                "Content-Type": "text/javascript",
-                "Content-Encoding": "gzip",
-            });
+            else {
+                const cookies = cookieParser(req.headers.cookie);
+                const sessionId = cookies["session_id"];
 
-            const file = fs.createReadStream(path.join(import.meta.dirname, url));
-            file.pipe(zlib.createGzip()).pipe(res);
-        }
-        else if (url.endsWith('ico')) {
-            res.writeHead(200, {
-                "Content-Type": "image/x-icon",
-            });
-
-            const content = fs.createReadStream(path.join(import.meta.dirname, "/assets/icon" + url));
-            content.pipe(res);
+                if (!sessionId) {
+                    res.writeHead(301, {
+                        "Location": "/admin/login",
+                    });
+                    res.end();
+                }
+                else {
+                    const content = fs.createReadStream(path.join(import.meta.dirname, "/templates" + url + ".html"));
+                    res.writeHead(200, {
+                        "Content-Type": "text/html",
+                        "Content-Encoding": "gzip",
+                    });
+                    content.pipe(zlib.createGzip()).pipe(res);
+                }
+            }
         }
         else if (url === '/' || url === '/home' || url.endsWith('css') || url.endsWith('jpg') || url === '/about') {
             if (url === '/') {
