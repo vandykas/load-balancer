@@ -3,55 +3,20 @@
 
 <head>
     <script src="assets/js/statistic.js" type="text/javascript" defer></script>
-    <link rel="icon" href="data:,">
-    <style>
-        body {
-            font-family: sans-serif;
-            background-color: #f4f7f6;
-            color: #333;
-            margin: 0;
-            padding: 0 10vw 0 10vw;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            text-align: center;
-            gap: 50px;
-        }
-
-        #container {
-            display: flex;
-            flex-direction: row;
-            gap: 10vh;
-        }
-
-        .statistic {
-            background-color: #3498db;
-            color: #ffffff;
-            padding: 20px 40px;
-            border-radius: 8px;
-            /* width: 15%; */
-        }
-    </style>
+    <link rel ="stylesheet" href="admin/assets/css/statistic.css">
 </head>
 
 <body>
-    <h1>Statistic frekuensi request server</h1>
-    <form action="/admin" method="POST">
-        <div id="container">
-            <div class="statistic">
-                <h1>Server 1</h1>
-                <p></p>
-            </div>
+    <div>
+        <h1>Server 1</h1>
+        <p></p>
+    </div>
 
-            <div class="statistic">
-                <h1>Server 2</h1>
-                <p></p>
-            </div>
-        </div>
-        <button type="submit">Log out</button>
-    </form>
+    <div>
+        <h1>Server 2</h1>
+        <p></p>
+    </div>
+
 </body>
 
 </html>
