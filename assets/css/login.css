@@ -3,33 +3,37 @@ body {
     background-color: #f4f7f6;
     color: #333;
     margin: 0;
-    padding: 0 10vw 0 10vw;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
     height: 100vh;
-    text-align: center;
-    gap: 50px;
 }
 
 input {
-    padding: 12px;
-    margin-bottom: 12px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    width: 320px;
+    padding: 1em 1.5em;
+    font-size: 1em;
 }
 
-button {
+form {
+    display: grid;
+    align-items: center;
+    grid-template-areas:
+        "username tbusername"
+        "password tbpassword"
+        "login login";
+    grid-template-rows: repeat(3, 1fr);
+    gap: 2em;
+}
+
+button{
+    grid-area: login;
     background-color: #3498db;
     color: white;
-    border: none;
-    padding: 10px 52px;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 16px;
-    margin-top: 8px;
+    border-width: 0;
+    height: 4vh;
+    border-radius: 2vw;
+    font-size: 1.25rem;
 }
 
 h1 {

@@ -73,17 +73,18 @@ proxy.on("request", (req, res) => {
         else if (url.startsWith('/admin')) {
             res.writeHead(200, {
                 "Content-Type": "text/css",
+                "Content-Encoding": "gzip",
             });
 
             const content = fs.createReadStream(path.join(import.meta.dirname, url.substring(7)));
-            content.pipe(res);
+            content.pipe(zlib.createGzip()).pipe(res);
         }
         else if (url === '/statistics') {
             const statisticsArr = [statistics[hosts[0]], statistics[hosts[1]]];
             const body = JSON.stringify(statisticsArr);
             res.writeHead(200, {
                 "Content-Type": "text/plain",
-                // "Content-Length": Buffer.byteLength(body),
+                "Content-Length": Buffer.byteLength(body),
             });
             res.write(body);
             res.end();
@@ -137,65 +138,52 @@ proxy.on("request", (req, res) => {
             res.end();
         }
         else {
-            // console.log(url);
-
             res.writeHead(301, {
                 "Location": "/notfound",
             });
             res.end();
         }
     }
-    /*
-    * 
-    *   gw ngubah bagian sini kalau dari page login dia jadinya ke statistic, di formnya login juga gitu (method post, action /statistic)
-    *   karena kek lebih masuk(?) menurut gw
-    *   gw gatau kalian mau apa engga utk perubahannya, kalau ga mau ubah aja lagi 
-    *   gw buat ini supaya ada tombol logout utk di statistic, karna gw bego jadinya gw nyontek tombol login
-    *   moon maap
-    *   
-    *   untuk tombol log out nya ada di statistic.html dan methodnya post actionya ke /admin
-     */
-    else if (method === "POST" && url === "/statistic") {
-        let body = "";
+    else if (method === "POST") {
+        if (url === "/statistic") {
+            let body = "";
 
-        req.on("data", (chunk) => {
-            body += chunk;
-        });
+            req.on("data", (chunk) => {
+                body += chunk;
+            });
 
-        req.on("end", () => {
-            const params = formParser(body);
-            const username = params["username"];
-            const password = params["password"];
+            req.on("end", () => {
+                const params = formParser(body);
+                const username = params["username"];
+                const password = params["password"];
 
-            const sessionId = crypto.randomBytes(32).toString("hex");
-            sessions[sessionId] = username;
+                const sessionId = crypto.randomBytes(32).toString("hex");
+                sessions[sessionId] = username;
 
-            if (createHash('sha256').update(password).digest('hex') === users[username]) {
-                res.writeHead(301, {
-                    "Set-Cookie": `session_id=${sessionId}; Path=/admin; Secure; HttpOnly; SameSite=Lax; MaxAge=3600`,
-                    "Location": "/admin",
-                });
-                // res.end();
-            }
-            else {
-                res.writeHead(301, {
-                    "Location": "/admin",
-                });
-            }
+                if (createHash('sha256').update(password).digest('hex') === users[username]) {
+                    res.writeHead(301, {
+                        "Set-Cookie": `session_id=${sessionId}; Path=/admin; Secure; HttpOnly; SameSite=Lax; MaxAge=3600`,
+                        "Location": "/admin",
+                    });
+                    // res.end();
+                }
+                else {
+                    res.writeHead(301, {
+                        "Location": "/admin",
+                    });
+                }
 
+                res.end();
+            });
+
+        }
+        else if(url === "/admin"){
+            res.writeHead(301,{
+                "Set-Cookie":`session_id=; Path=/admin; Max-Age=0; Secure; HttpOnly; SameSite=Lax`,
+                "Location":"/admin",
+            });
             res.end();
-        });
-    }
-
-    /*
-     * ini utk log out bang
-     */
-    else if(method === "POST" && url === "/admin"){
-        res.writeHead(301,{
-            "set-cookie":`session_id=; Path=/admin; Max-Age=0; Secure; HttpOnly; SameSite=Lax`,
-            "location":"/admin",
-        });
-        res.end();
+        }
     }
 });
 
