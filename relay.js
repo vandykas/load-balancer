@@ -138,8 +138,17 @@ proxy.on("request", (req, res) => {
             res.end();
         }
     }
-
-    else if (method === "POST" && url === "/admin") {
+    /*
+    * 
+    *   gw ngubah bagian sini kalau dari page login dia jadinya ke statistic, di formnya login juga gitu (method post, action /statistic)
+    *   karena kek lebih masuk(?) menurut gw
+    *   gw gatau kalian mau apa engga utk perubahannya, kalau ga mau ubah aja lagi 
+    *   gw buat ini supaya ada tombol logout utk di statistic, karna gw bego jadinya gw nyontek tombol login
+    *   moon maap
+    *   
+    *   untuk tombol log out nya ada di statistic.html dan methodnya post actionya ke /admin
+     */
+    else if (method === "POST" && url === "/statistic") {
         let body = "";
 
         req.on("data", (chunk) => {
@@ -169,6 +178,17 @@ proxy.on("request", (req, res) => {
 
             res.end();
         });
+    }
+
+    /*
+     * ini utk log out bang
+     */
+    else if(method === "POST" && url === "/admin"){
+        res.writeHead(301,{
+            "set-cookie":`session_id=; Path=/admin; Max-Age=0; Secure; HttpOnly; SameSite=Lax`,
+            "location":"/admin",
+        });
+        res.end();
     }
 });
 

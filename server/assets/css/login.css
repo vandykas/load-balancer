@@ -1,0 +1,55 @@
+body{
+             font-family: sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            margin: 0;
+            padding: 0 10vw 0 10vw;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            text-align: center;
+        }
+        p{
+            font-size: auto;
+        }
+        input{
+            height: 3vh;
+            padding: 0.4vh;
+            padding-left: 0.8vh;
+        }
+        form{
+            display: grid;
+            align-items: center;
+            grid-template-areas: 
+            "username tbusername"
+            "password tbpassword"
+            "login login"
+            ;
+            grid-template-columns: auto auto;
+            grid-template-rows: 3vh 3vh;
+            gap: 2vw;
+            
+        }
+        #username{
+            grid-area: username;
+        }
+        #tbusername{
+            grid-area: tbusername;
+        }
+        #password{
+            grid-area: password;
+        }
+        #tbpassword{
+            grid-area: tbpassword;
+        }
+        button{
+            grid-area: login;
+            background-color: #3498db;
+            color: white;
+            border-width: 0;
+            height: 4vh;
+            border-radius: 2vw;
+            font-size: 2.5vh;
+        }

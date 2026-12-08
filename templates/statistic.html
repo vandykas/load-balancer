@@ -12,6 +12,7 @@
             margin: 0;
             padding: 0 10vw 0 10vw;
             display: flex;
+            flex-direction: column;
             justify-content: center;
             align-items: center;
             height: 100vh;
@@ -19,27 +20,38 @@
             gap: 50px;
         }
 
-        div {
+        #container {
+            display: flex;
+            flex-direction: row;
+            gap: 10vh;
+        }
+
+        .statistic {
             background-color: #3498db;
             color: #ffffff;
             padding: 20px 40px;
             border-radius: 8px;
-            width: 15%;
+            /* width: 15%; */
         }
     </style>
 </head>
 
 <body>
-    <div>
-        <h1>Server 1</h1>
-        <p></p>
-    </div>
+    <h1>Statistic frekuensi request server</h1>
+    <form action="/admin" method="POST">
+        <div id="container">
+            <div class="statistic">
+                <h1>Server 1</h1>
+                <p></p>
+            </div>
 
-    <div>
-        <h1>Server 2</h1>
-        <p></p>
-    </div>
-
+            <div class="statistic">
+                <h1>Server 2</h1>
+                <p></p>
+            </div>
+        </div>
+        <button type="submit">Log out</button>
+    </form>
 </body>
 
 </html>
