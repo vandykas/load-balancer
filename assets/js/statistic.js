@@ -1,9 +1,12 @@
 (async () => {
+    document.addEventListener('click', async () => {
+        await insertStatistics(await requestStatistics());
+    })
     await insertStatistics(await requestStatistics());
 })()
 
 async function requestStatistics() {
-    const url = "http://localhost:8080/admin/statistics";
+    const url = "https://localhost:8080/admin/statistics";
     try {
         const response = await fetch(url);
         if (!response.ok) {

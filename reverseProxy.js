@@ -98,12 +98,23 @@ proxy.on("request", (req, res) => {
                 res.end(body);
             }
             else if (url === '/admin/login') {
-                const content = fs.createReadStream(path.join(import.meta.dirname, "/templates" + url + ".html"));
-                res.writeHead(200, {
-                    "Content-Type": "text/html",
-                    "Content-Encoding": "gzip",
-                });
-                content.pipe(zlib.createGzip()).pipe(res);
+                const cookies = cookieParser(req.headers.cookie);
+                const sessionId = cookies["session_id"];
+
+                if (sessionId) {
+                    res.writeHead(301, {
+                        "Location": "/admin/statistic",
+                    });
+                    res.end();
+                }
+                else {
+                    const content = fs.createReadStream(path.join(import.meta.dirname, "/templates" + url + ".html"));
+                    res.writeHead(200, {
+                        "Content-Type": "text/html",
+                        "Content-Encoding": "gzip",
+                    });
+                    content.pipe(zlib.createGzip()).pipe(res);
+                }
             }
             else {
                 const cookies = cookieParser(req.headers.cookie);
@@ -125,10 +136,10 @@ proxy.on("request", (req, res) => {
                 }
             }
         }
-        else if (url === '/' || url === '/home' || url.endsWith('css') || url.endsWith('jpg') || url === '/about') {
+        else if (url === '/' || url === '/fuji' || url.endsWith('css') || url.endsWith('jpg') || url === '/kilimanjaro') {
             if (url === '/') {
                 res.writeHead(301, {
-                    "Location": "/home",
+                    "Location": "/fuji",
                 });
                 res.end();
             }
